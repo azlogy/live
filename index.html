@@ -11,6 +11,15 @@
   .left b { font-size: 17px; color: #C2410C; }
   .left.zero { background: #F1EFE8; color: #666; border-color: #ccc; }
   .left.zero b { color: #666; }
+  .pendbox { background: #FFF7E6; border: 1.5px solid #F59E0B; color: #7A3E00; border-radius: 10px; padding: 12px 14px; margin: 8px 0 12px; font-size: 14px; line-height: 1.7; }
+  .cats { display: flex; gap: 8px; margin: 0 0 12px; position: sticky; top: 0; z-index: 5; background: #F4F3EE; padding: 8px 0; }
+  .cat { border: 1.5px solid #cfcfc6; background: #fff; color: #444; border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+  .cat span { font-size: 12px; color: #888; font-weight: 600; }
+  .cat.on { background: #06C755; border-color: #06C755; color: #fff; }
+  .cat.on span { color: #E8FFF0; }
+  .cats.sers { top: 52px; margin-top: -8px; overflow-x: auto; flex-wrap: nowrap; }
+  .cats.sers .cat { flex: none; }
+  .cats.sers .cat.on { background: #D6336C; border-color: #D6336C; }
   .mts { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
   .mt { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 6px; font-size: 14px; font-weight: 800; letter-spacing: .5px; }
   .mt.sale { background: #E02424; color: #fff; }
@@ -209,6 +218,7 @@ function cropImg(url, box, useBox) {
 }
 // 備註：平常收起來（一張照片已經拆成單一商品，大多不用寫），要寫再點開
 const MEMO_OPEN = {};
+let CAT = '', SER = '';   // 目前選的分類（空白＝全部）
 function memoBox(no, i, memo) {
   const k = no + '|' + i;
   if (!memo && !MEMO_OPEN[k]) return `<button class="memobtn" data-memoopen="${esc(k)}">＋ 備註</button>`;
@@ -294,6 +304,7 @@ function render() {
   if (!S.member) {
     document.getElementById('bar').style.display = 'none';
     app.innerHTML = `<div class="box bind"><h3>第一次使用</h3>
+      ${S.pending ? `<div class="pendbox">代理帳號「${esc(S.pending)}」已送出申請，AZLOGY 確認後就能使用。<br>確認好會通知你，之後重新打開這個頁面即可。<br><span class="muted">如果你是子會員，請改輸入自己的編號（例：${esc(S.pending)}-1）。</span></div>` : ''}
       <div class="muted">請輸入你的會員編號，之後就會自動記住，不用再輸入。</div>
       <input type="text" id="code" placeholder="例如 NL012" autocapitalize="characters">
       <div style="height:10px"></div><button class="btn" id="bind">確認</button></div>`;
@@ -321,7 +332,21 @@ function render() {
     else {
       const ordered = {};
       S.mine.forEach(o => { if (!o.cancelled) ordered[o.no] = (ordered[o.no] || 0) + o.qty; });
-      h += `<div class="grid">` + S.items.map(it => {
+      // 分類切換：全部／食品／日用品（兩種都有的時候才顯示）
+      const cats = ['食品', '日用品'].filter(c => S.items.some(i => i.cat === c));
+      if (cats.length > 1) {
+        if (CAT && cats.indexOf(CAT) < 0) CAT = '';
+        h += `<div class="cats">` + [['', '全部']].concat(cats.map(c => [c, c])).map(([v, l]) =>
+          `<button class="cat ${CAT === v ? 'on' : ''}" data-cat="${v}">${l}<span>${v ? S.items.filter(i => i.cat === v).length : S.items.length}</span></button>`).join('') + `</div>`;
+      } else CAT = '';
+      // 系列（三麗鷗、米飛兔…）：有的時候才顯示第二排
+      const sers = [...new Set(S.items.map(i => i.series).filter(Boolean))];
+      if (sers.length) {
+        if (SER && sers.indexOf(SER) < 0) SER = '';
+        h += `<div class="cats sers">` + [['', '全部系列']].concat(sers.map(x => [x, x])).map(([v, l]) =>
+          `<button class="cat ${SER === v ? 'on' : ''}" data-ser="${esc(v)}">${esc(l)}<span>${v ? S.items.filter(i => i.series === v).length : ''}</span></button>`).join('') + `</div>`;
+      } else SER = '';
+      h += `<div class="grid">` + S.items.filter(it => (!CAT || it.cat === CAT) && (!SER || it.series === SER)).map(it => {
         const lines = cart[it.no] || [];
         const q = lines.reduce((a, l) => a + l.q, 0);
         const full = it.left === 0 && !q;
@@ -422,6 +447,8 @@ function render() {
     const sel = sels[sels.length - 1];
     if (sel) { sel.focus(); try { sel.showPicker && sel.showPicker(); } catch (e) {} }
   });
+  app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { CAT = b.dataset.cat; render(); });
+  app.querySelectorAll('[data-ser]').forEach(b => b.onclick = () => { SER = b.dataset.ser; render(); });
   app.querySelectorAll('[data-memoopen]').forEach(b => b.onclick = () => {
     MEMO_OPEN[b.dataset.memoopen] = true; render();
     const [no, i] = b.dataset.memoopen.split('|');
