@@ -20,6 +20,8 @@
   #ed .chk.on.sale { border-color: #E02424; background: #FFF1F1; color: #B91C1C; }
   #ed .chk.on.lim { border-color: #F59E0B; background: #FFF7E6; color: #9A4A00; }
   #ed .chk input[type=number] { flex: 0 0 90px; height: 40px; font-size: 18px; text-align: center; }
+  #ed .serb { height: 38px; padding: 0 12px; border: 1.5px solid #ddd; border-radius: 19px; background: #fff; font-size: 14px; font-weight: 700; }
+  #ed .serb.on { background: #D6336C; border-color: #D6336C; color: #fff; }
   #ed .btns { display: flex; gap: 10px; margin-top: 18px; }
   #ed .btns button { flex: 1; height: 52px; border-radius: 12px; font-size: 17px; font-weight: 800; border: 0; }
   #ed .btns .c { background: #F1EFE8; color: #444; }
@@ -84,6 +86,7 @@
   .stores { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; font-size: 13px; }
   .stores button { height: 34px; padding: 0 10px; border: 1px solid #bbb; border-radius: 17px; background: #fff; font-size: 13px; }
   .stores button.on { background: #06C755; border-color: #06C755; color: #fff; }
+  .stores.series button.on { background: #D6336C; border-color: #D6336C; }
   .stores.need { background: #FFF4E5; border-radius: 10px; padding: 6px 8px; }
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
   .tabs button { flex: 1; height: 40px; border: 1px solid #bbb; border-radius: 10px; background: #fff; font-size: 15px; }
@@ -111,6 +114,10 @@
   <h3 id="edT">価格・備考</h3>
   <label class="l" for="edP">価格（空欄なら変更しない）</label>
   <div class="row"><input id="edP" type="number" inputmode="numeric" placeholder="例：980"><div class="seg"><button type="button" data-tax="in" class="on">税込</button><button type="button" data-tax="ex">税抜</button></div></div>
+  <label class="l">分類</label>
+  <div class="seg" id="edCat" style="display:inline-flex"><button type="button" data-cat="食品">食品</button><button type="button" data-cat="日用品">日用品</button></div>
+  <label class="l">系列</label>
+  <div id="edSer" style="display:flex;flex-wrap:wrap;gap:6px"></div>
   <label class="chk sale" id="edSaleL"><input id="edSale" type="checkbox">特価（とっか）</label>
   <label class="chk lim" id="edLimL"><input id="edLim" type="checkbox"><span>数量限定</span><input id="edLimN" type="number" inputmode="numeric" placeholder="個数" min="1" aria-label="限定の個数"><span>個</span></label>
   <label class="l" for="edM">その他メモ（任意）</label>
@@ -264,6 +271,8 @@ function render() {
 
   let h = `<div class="prog"><span>処理済</span><div class="b"><div style="width:${ordered.length ? Math.round(done / ordered.length * 100) : 0}%"></div></div>${done} / ${ordered.length}</div>`;
   if (S.analyzing) h += `<div class="sub" style="margin-bottom:8px">🔍 写真を解析中：${S.analyzing} 枚（数秒で表示されます）</div>`;
+  // 撮影中の系列（三麗鷗など）：選んでから撮ると、その写真に自動で付く
+  h += `<div class="stores series"><span>撮影中の系列</span><button data-ser="" class="${S.series ? '' : 'on'}">なし</button>${(S.seriesList || []).map(x => `<button data-ser="${esc(x)}" class="${S.series === x ? 'on' : ''}">${esc(x)}</button>`).join('')}<button data-seradd="1">✏️ 入力</button></div>`;
   h += `<div class="stores ${S.store ? '' : 'need'}"><span>${S.store ? '本日の店舗' : '⚠️ 本日の店舗を選んでください'}</span>${(S.stores || []).map(st => `<button data-store="${esc(st)}" class="${S.store === st ? 'on' : ''}">${esc(st)}</button>`).join('')}</div>`;
   h += `<div class="tabs"><button data-view="item" class="${VIEW === 'item' ? 'on' : ''}">商品別</button><button data-view="cust" class="${VIEW === 'cust' ? 'on' : ''}">お客様別</button></div>`;
   if (VIEW === 'cust') {
@@ -289,7 +298,7 @@ function render() {
         <span style="margin-left:auto;display:flex;gap:4px;align-items:center">${i.flag ? '<span class="tag chg">変更あり</span>' : ''}<span class="tag ${CLS[i.status] || 'TODO'}">${esc(i.status)}</span>${!S.closed && !i.need ? `<button class="del" data-del="${esc(i.no)}" aria-label="削除">削除</button>` : ''}</span></div>
         ${i.pos && isSplit(i.no) ? `<span class="tag sb">${posInfo(i.pos).grid}写真の${posInfo(i.pos).text}</span>` : ''}
         ${i.name || i.nameJa ? `<div style="font-size:13px;line-height:1.35">${esc(i.nameJa || i.name)}${i.nameJa && i.name ? `<div class="sub">${esc(i.name)}</div>` : ''}</div>` : ''}
-        <div class="sub" style="display:flex;align-items:center;gap:6px">${i.price ? `税込 ${esc(i.price)}円` : '<span style="color:#C2410C;font-weight:700">価格なし</span>'}${S.closed ? '' : `<button class="edit" data-edit="${esc(i.no)}">価格・備考を編集</button>`}</div>${memoTags(i.memo).replace('>特價<', '>特価<')}
+        <div class="sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${i.cat ? `<span class="tag" style="background:${i.cat === '食品' ? '#FFF1D6;color:#9A4A00' : '#E3EDF8;color:#2563A8'}">${esc(i.cat)}</span>` : ''}${i.series ? `<span class="tag" style="background:#FCE6EE;color:#B0275A">${esc(i.series)}</span>` : ''}${i.price ? `税込 ${esc(i.price)}円` : '<span style="color:#C2410C;font-weight:700">価格なし</span>'}${S.closed ? '' : `<button class="edit" data-edit="${esc(i.no)}">価格・備考を編集</button>`}</div>${memoTags(i.memo).replace('>特價<', '>特価<')}
         <div class="lines">${lines}</div>
         ${S.closed || !i.need ? '' : `<div class="ops">
           <button class="main" data-no="${esc(i.no)}" data-act="ok">全数購入</button>
@@ -366,6 +375,14 @@ function setSaving(on) {
 
 // 店舗ボタン：押すとその店の税ルールで価格を計算し直す
 function bindStores(app) {
+  app.querySelectorAll('[data-ser]').forEach(b => b.onclick = () => {
+    if ((S.series || '') === b.dataset.ser) return;
+    call({ action: 'staff_series', name: b.dataset.ser });
+  });
+  app.querySelectorAll('[data-seradd]').forEach(b => b.onclick = () => {
+    const n = (prompt('系列名を入力（例：吉伊卡哇）') || '').trim();
+    if (n) call({ action: 'staff_series', name: n });
+  });
   app.querySelectorAll('[data-store]').forEach(b => b.onclick = () => {
     if (S.store === b.dataset.store) return;
     call({ action: 'staff_store', store: b.dataset.store });
@@ -460,7 +477,8 @@ call({ action: 'staff_get' }, true);
 })();
 
 // 価格・備考の編集：特価・数量限定はチェックで選ぶだけ（入力は数字だけ）
-let ED_NO = null, ED_TAX = 'in';
+let ED_MEMO0 = '-';
+let ED_NO = null, ED_TAX = 'in', ED_CAT = '', ED_CAT0 = '', ED_SER = '', ED_SER0 = '';
 const SALE_RE = /特價|特価|特賣|セール|SALE|折扣|優惠|お買い得|値下げ?/gi;
 const LIM_RE = /(限量|限定|数量限定|數量限定|残り|剩)\s*(\d+)?\s*(個|件|點|点|組|袋|箱)?/;
 function openEdit(no) {
@@ -475,19 +493,33 @@ function openEdit(no) {
   document.getElementById('edP').value = '';
   document.getElementById('edP').placeholder = i.price ? '今：税込 ' + i.price + '円' : '例：980';
   setTax('in');
+  ED_CAT0 = i.cat || ''; setCat(ED_CAT0);
+  ED_SER0 = i.series || ''; setSer(ED_SER0);
   document.getElementById('edSale').checked = sale;
   document.getElementById('edLim').checked = !!lim;
   document.getElementById('edLimN').value = lim && lim[2] ? lim[2] : '';
   document.getElementById('edM').value = m.replace(/\s+/g, ' ').trim();
+  ED_MEMO0 = [sale ? '特価' : '', lim ? '限量' + (lim[2] || '') : '', m.replace(/\s+/g, ' ').trim()].filter(Boolean).join(' ') || '-';
   syncChk();
   document.getElementById('ed').style.display = 'flex';
 }
+function setSer(v) {
+  ED_SER = v;
+  const list = (S.seriesList || []).slice(); if (v && list.indexOf(v) < 0) list.push(v);
+  const box = document.getElementById('edSer');
+  box.innerHTML = [['', 'なし']].concat(list.map(x => [x, x])).map(([val, l]) =>
+    `<button type="button" class="serb ${val === v ? 'on' : ''}" data-v="${esc(val)}">${esc(l)}</button>`).join('') + `<button type="button" class="serb" data-new="1">✏️ 入力</button>`;
+  box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => setSer(b.dataset.v));
+  box.querySelector('[data-new]').onclick = () => { const n = (prompt('系列名を入力') || '').trim(); if (n) setSer(n); };
+}
+function setCat(c) { ED_CAT = c; document.querySelectorAll('#edCat [data-cat]').forEach(b => b.classList.toggle('on', b.dataset.cat === c)); }
 function setTax(t) { ED_TAX = t; document.querySelectorAll('#ed [data-tax]').forEach(b => b.classList.toggle('on', b.dataset.tax === t)); }
 function syncChk() {
   document.getElementById('edSaleL').classList.toggle('on', document.getElementById('edSale').checked);
   document.getElementById('edLimL').classList.toggle('on', document.getElementById('edLim').checked);
 }
 document.querySelectorAll('#ed [data-tax]').forEach(b => b.onclick = () => setTax(b.dataset.tax));
+document.querySelectorAll('#edCat [data-cat]').forEach(b => b.onclick = () => setCat(b.dataset.cat));
 document.getElementById('edSale').onchange = syncChk;
 document.getElementById('edLim').onchange = () => { syncChk(); if (document.getElementById('edLim').checked) document.getElementById('edLimN').focus(); };
 document.getElementById('edLimN').oninput = () => { if (document.getElementById('edLimN').value) { document.getElementById('edLim').checked = true; syncChk(); } };
@@ -498,9 +530,12 @@ document.getElementById('edOk').onclick = () => {
   const limOn = document.getElementById('edLim').checked, n = document.getElementById('edLimN').value.trim();
   if (limOn && !(Number(n) >= 1)) { toast('数量限定の個数を入れてください', false); document.getElementById('edLimN').focus(); return; }
   const memo = [document.getElementById('edSale').checked ? '特価' : '', limOn ? '限量' + Number(n) : '', document.getElementById('edM').value.trim()].filter(Boolean).join(' ');
-  const text = (p ? p + (ED_TAX === 'ex' ? '税抜' : '') + ' ' : '') + (memo || '-');
+  const text = (p ? p + (ED_TAX === 'ex' ? '税抜' : '') + ' ' : '') + (ED_CAT && ED_CAT !== ED_CAT0 ? ED_CAT + ' ' : '') + (memo || '-');
   document.getElementById('ed').style.display = 'none';
-  call({ action: 'staff_edit', no: ED_NO, text: text });
+  (async () => {
+    if (ED_SER !== ED_SER0) await call({ action: 'staff_item_series', no: ED_NO, name: ED_SER });
+    if (p || (memo || '-') !== ED_MEMO0 || (ED_CAT && ED_CAT !== ED_CAT0)) call({ action: 'staff_edit', no: ED_NO, text: text });
+  })();
 };
 </script>
 </body>
