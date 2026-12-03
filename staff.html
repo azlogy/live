@@ -169,6 +169,8 @@ function cropCalc(nw, nh, boxStr) {
   const x0 = b[1] / 1000 * nw, y0 = b[0] / 1000 * nh, x1 = b[3] / 1000 * nw, y1 = b[2] / 1000 * nh;
   const bw = x1 - x0, bh = y1 - y0;
   let side = Math.max(Math.max(bw, bh) * 1.3, Math.min(nw, nh) * 0.35);
+  // 框很細長（例如只框到盒子側面）→ 不要放大，盡量顯示整張照片，只用框標出位置，比較看得懂
+  if (Math.max(bw / bh, bh / bw) > 2.2) side = Math.min(nw, nh);
   // 不要超出照片（兩旁出現灰邊）；除非商品本身比照片的短邊還大
   if (side > Math.min(nw, nh)) side = Math.max(Math.min(nw, nh), Math.max(bw, bh));
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
