@@ -53,6 +53,15 @@
   .prog .b div { height: 100%; background: #06C755; }
   .log { background: #fff; border-radius: 10px; padding: 8px 10px; margin-bottom: 10px; font-size: 13px; }
   .log b { font-size: 13px; }
+  .sbox { display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid #cfcfc6; border-radius: 12px; padding: 4px 6px 4px 12px; margin: 0 0 8px; position: sticky; top: 48px; z-index: 4; box-shadow: 0 0 0 6px #f5f5f3; }
+  .sbox:focus-within { border-color: #378ADD; }
+  .sbox input, .sbox input:focus { flex: 1; border: 0 !important; outline: 0; box-shadow: none; margin: 0; font-size: 16px; padding: 8px 0; background: transparent; min-width: 0; width: auto; }
+  .sbox .clr { border: 0; background: #EEE; color: #555; border-radius: 999px; width: 28px; height: 28px; font-size: 15px; display: none; }
+  .sbox.has .clr { display: block; }
+  .shint { font-size: 13px; color: #666; margin: -4px 2px 8px; display: none; }
+  .shint.on { display: block; }
+  .nohit { display: none; text-align: center; color: #888; padding: 30px 0; font-size: 15px; }
+  .nohit.on { display: block; }
   .card { background: #fff; border-radius: 12px; padding: 10px; margin-bottom: 10px; display: flex; gap: 10px; border: 1px solid #e5e3db; }
   .card.flag { border: 2px solid #EF9F27; }
   .card img { width: 76px; height: 76px; border-radius: 8px; object-fit: cover; background: #e9e8e2; flex-shrink: 0; }
@@ -132,6 +141,48 @@
 const API_URL = 'https://script.google.com/macros/s/AKfycbwjQK4vcmgDAeD-uJ424b-IM3ciq6mvAp1uILcIy27sGWsiBsx8_i7Rz6pAY9oO6DYeKg/exec';
 const CLS = { '未処理': 'TODO', '購入済': 'DONE', '一部': 'PART', '欠品': 'NG' };
 let S = null, busy = false;
+/* ---------- 搜尋：輸入照片右下角的號碼（7、07、7-2、115）或品名，可以用空白一次查好幾個 ---------- */
+let QS = '';
+function matchQ(it, q) {
+  const toks = String(q || '').normalize('NFKC').trim().split(/[\s,，、]+/).filter(Boolean);
+  if (!toks.length) return true;
+  const p = String(it.no || '').slice(5).split('-').map(Number);
+  const txt = [it.name, it.nameJa, it.jan, it.series, it.memo].join(' ').toLowerCase();
+  return toks.some(t => {
+    if (/^\d+(-\d+)?$/.test(t)) {
+      const n = t.split('-').map(Number);
+      return p[0] === n[0] && (n.length < 2 || p[1] === n[1]);
+    }
+    return txt.indexOf(t.toLowerCase()) >= 0;
+  });
+}
+// 重新畫面時保留搜尋框的游標（自動更新時打字不會被打斷）
+function keepSearchFocus(fn) {
+  const a = document.activeElement, on = a && a.id === 'q', s = on ? a.selectionStart : 0;
+  fn();
+  if (on) { const q = document.getElementById('q'); if (q) { q.focus(); try { q.setSelectionRange(s, s); } catch (e) {} } }
+}
+function applyFilter() {
+  const q = QS.trim(), by = {};
+  (S.items || []).forEach(it => by[it.no] = it);
+  let n = 0;
+  document.querySelectorAll('[data-sno]').forEach(c => {
+    const it = by[c.dataset.sno]; if (!it) return;
+    const ok = !q || matchQ(it, q);
+    c.style.display = ok ? '' : 'none'; if (ok) n++;
+  });
+  const hint = document.getElementById('qhint');
+  if (hint) { hint.classList.toggle('on', !!q); hint.textContent = q ? '「' + q + '」：' + n + ' 件' : ''; }
+  const nh = document.getElementById('nohit');
+  if (nh) { nh.classList.toggle('on', !!q && !n); nh.textContent = '「' + q + '」の商品はありません'; }
+}
+function bindSearch() {
+  const q = document.getElementById('q'); if (!q) return;
+  const box = q.parentNode;
+  q.oninput = () => { QS = q.value; box.classList.toggle('has', !!QS); applyFilter(); };
+  q.onkeydown = e => { if (e.key === 'Enter') q.blur(); };
+  document.getElementById('qclr').onclick = () => { QS = ''; q.value = ''; box.classList.remove('has'); applyFilter(); };
+}
 let VIEW = 'item';   // 'item' = 商品別、'cust' = お客様別
 
 function api(req) {
@@ -285,16 +336,17 @@ function render() {
     bindStores(app);
     return;
   }
+  if (items.length) h += `<div class="sbox ${QS ? 'has' : ''}"><span>🔍</span><input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="番号（例：7、115）や品名で検索" value="${esc(QS)}" autocomplete="off"><button class="clr" id="qclr" aria-label="クリア">✕</button></div><div class="shint" id="qhint"></div>`;
   h += `<div class="log"><b>変更履歴</b>` + (S.logs.length ? S.logs.map(l =>
     `<div>${esc(l.time)}　${esc(l.type)}｜${esc(l.code)} ${esc(l.name)}｜${esc(l.no)} ${esc(l.text)}</div>`).join('') : '<div class="sub">まだありません</div>') + `</div>`;
-
   if (!items.length) h += `<div class="center">写真を送ると、ここに商品が出ます</div>`;
+
   items.forEach(i => {
     const lines = i.lines.length ? i.lines.map(l => {
       const short = (i.status === '一部' || i.status === '欠品') && l.got != null && l.got < l.qty;
       return `<div class="${short ? 'short' : ''}">${esc(l.code)} ${esc(l.name)}${l.sub ? ` <span class="tag sb">${esc(l.sub)}</span>` : ''}　×${l.qty}${l.parts.length > 1 ? ` <span class="sub">(${l.parts.join('+')})</span>` : ''}${short ? ' → ' + l.got : ''}${l.memo ? ` <span class="sub">${esc(l.memo)}</span>` : ''}</div>`;
     }).join('') : '<div class="sub">注文なし</div>';
-    h += `<div class="card ${i.flag ? 'flag' : ''}" data-card="${esc(i.no)}"><span class="cw">${cropImg(i.url, i.box, isSplit(i.no))}</span>
+    h += `<div class="card ${i.flag ? 'flag' : ''}" data-card="${esc(i.no)}" data-sno="${esc(i.no)}"><span class="cw">${cropImg(i.url, i.box, isSplit(i.no))}</span>
       <div class="t"><div class="top"><b>${esc(i.no.slice(5))}</b>
         <span class="need">必要 <b>${i.need}</b> 個${i.status === '一部' ? '　購入 ' + i.got : ''}${i.status === '未処理' && i.got ? '　<span class="sub">(購入済 ' + i.got + ')</span>' : ''}</span>
         <span style="margin-left:auto;display:flex;gap:4px;align-items:center">${i.flag ? '<span class="tag chg">変更あり</span>' : ''}<span class="tag ${CLS[i.status] || 'TODO'}">${esc(i.status)}</span>${!S.closed && !i.need ? `<button class="del" data-del="${esc(i.no)}" aria-label="削除">削除</button>` : ''}</span></div>
@@ -309,8 +361,11 @@ function render() {
           <button data-no="${esc(i.no)}" data-act="ng">欠品</button></div>`}
       </div></div>`;
   });
+  h += `<div class="nohit" id="nohit"></div>`;
   const app = document.getElementById('app');
-  app.innerHTML = h;
+  keepSearchFocus(() => { app.innerHTML = h; });
+  applyFilter();
+  bindSearch();
   app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { VIEW = b.dataset.view; render(); });
   bindStores(app);
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(b.dataset.edit));
