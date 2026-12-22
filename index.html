@@ -12,6 +12,18 @@
   .left.zero { background: #F1EFE8; color: #666; border-color: #ccc; }
   .left.zero b { color: #666; }
   .pendbox { background: #FFF7E6; border: 1.5px solid #F59E0B; color: #7A3E00; border-radius: 10px; padding: 12px 14px; margin: 8px 0 12px; font-size: 14px; line-height: 1.7; }
+  .sbox { display: flex; align-items: center; gap: 6px; background: #fff; border: 1.5px solid #cfcfc6; border-radius: 12px; padding: 4px 6px 4px 12px; }
+  .sbox:focus-within { border-color: #06C755; }
+  .sbox input, .sbox input:focus { flex: 1; border: 0 !important; outline: 0; box-shadow: none; margin: 0; font-size: 16px; padding: 8px 0; background: transparent; min-width: 0; width: auto; }
+  .sbox .clr { border: 0; background: #EEE; color: #555; border-radius: 999px; width: 28px; height: 28px; font-size: 15px; display: none; }
+  .sbox.has .clr { display: block; }
+  .shint { font-size: 13px; color: #666; margin: 6px 2px 0; display: none; }
+  .shint.on { display: block; }
+  .filt { position: sticky; top: 48px; z-index: 5; background: #F4F3EE; padding: 8px 0 4px; margin-bottom: 8px; }
+  .filt .cats, .filt .cats.sers { position: static; margin: 8px 0 0; padding: 0; top: auto; }
+  .filt.q .cats { opacity: .35; }
+  .nohit { display: none; text-align: center; color: #888; padding: 30px 0; font-size: 15px; }
+  .nohit.on { display: block; }
   .cats { display: flex; gap: 8px; margin: 0 0 12px; position: sticky; top: 0; z-index: 5; background: #F4F3EE; padding: 8px 0; }
   .cat { border: 1.5px solid #cfcfc6; background: #fff; color: #444; border-radius: 999px; padding: 8px 16px; font-size: 15px; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
   .cat span { font-size: 12px; color: #888; font-weight: 600; }
@@ -220,7 +232,52 @@ function cropImg(url, box, useBox) {
 }
 // 備註：平常收起來（一張照片已經拆成單一商品，大多不用寫），要寫再點開
 const MEMO_OPEN = {};
-let CAT = '', SER = '';   // 目前選的分類（空白＝全部）
+let CAT = '', SER = '';
+function applyFilter() {
+  const q = QS.trim(), by = {};
+  (S.items || []).forEach(it => by[it.no] = it);
+  let n = 0;
+  document.querySelectorAll('[data-sno]').forEach(c => {
+    const it = by[c.dataset.sno]; if (!it) return;
+    const ok = q ? matchQ(it, q) : ((!CAT || it.cat === CAT) && (!SER || it.series === SER));
+    c.style.display = ok ? '' : 'none'; if (ok) n++;
+  });
+  const f = document.querySelector('.filt'); if (f) f.classList.toggle('q', !!q);
+  const hint = document.getElementById('qhint');
+  if (hint) { hint.classList.toggle('on', !!q); hint.textContent = q ? '搜尋「' + q + '」：' + n + ' 項（全部分類一起找）' : ''; }
+  const nh = document.getElementById('nohit');
+  if (nh) { nh.classList.toggle('on', !!q && !n); nh.textContent = '找不到「' + q + '」的商品，請確認號碼'; }
+}
+function bindSearch() {
+  const q = document.getElementById('q'); if (!q) return;
+  const box = q.parentNode;
+  q.oninput = () => { QS = q.value; box.classList.toggle('has', !!QS); applyFilter(); };
+  q.onkeydown = e => { if (e.key === 'Enter') { q.blur(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+  document.getElementById('qclr').onclick = () => { QS = ''; q.value = ''; box.classList.remove('has'); applyFilter(); };
+}
+
+/* ---------- 搜尋：輸入照片右下角的號碼（7、07、7-2、115）或品名，可以用空白一次查好幾個 ---------- */
+let QS = '';
+function matchQ(it, q) {
+  const toks = String(q || '').normalize('NFKC').trim().split(/[\s,，、]+/).filter(Boolean);
+  if (!toks.length) return true;
+  const p = String(it.no || '').slice(5).split('-').map(Number);
+  const txt = [it.name, it.nameJa, it.jan, it.series, it.memo].join(' ').toLowerCase();
+  return toks.some(t => {
+    if (/^\d+(-\d+)?$/.test(t)) {
+      const n = t.split('-').map(Number);
+      return p[0] === n[0] && (n.length < 2 || p[1] === n[1]);
+    }
+    return txt.indexOf(t.toLowerCase()) >= 0;
+  });
+}
+// 重新畫面時保留搜尋框的游標（自動更新時打字不會被打斷）
+function keepSearchFocus(fn) {
+  const a = document.activeElement, on = a && a.id === 'q', s = on ? a.selectionStart : 0;
+  fn();
+  if (on) { const q = document.getElementById('q'); if (q) { q.focus(); try { q.setSelectionRange(s, s); } catch (e) {} } }
+}
+   // 目前選的分類（空白＝全部）
 function memoBox(no, i, memo) {
   const k = no + '|' + i;
   if (!memo && !MEMO_OPEN[k]) return `<button class="memobtn" data-memoopen="${esc(k)}">＋ 備註</button>`;
@@ -335,6 +392,7 @@ function render() {
       const ordered = {};
       S.mine.forEach(o => { if (!o.cancelled) ordered[o.no] = (ordered[o.no] || 0) + o.qty; });
       // 分類切換：全部／食品／日用品（兩種都有的時候才顯示）
+      h += `<div class="filt ${QS.trim() ? 'q' : ''}"><div class="sbox ${QS ? 'has' : ''}"><span>🔍</span><input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="輸入照片右下角的號碼（例：7、115）或品名" value="${esc(QS)}" autocomplete="off"><button class="clr" id="qclr" aria-label="清除">✕</button></div>`;
       const cats = ['食品', '日用品'].filter(c => S.items.some(i => i.cat === c));
       if (cats.length > 1) {
         if (CAT && cats.indexOf(CAT) < 0) CAT = '';
@@ -348,7 +406,9 @@ function render() {
         h += `<div class="cats sers">` + [['', '全部系列']].concat(sers.map(x => [x, x])).map(([v, l]) =>
           `<button class="cat ${SER === v ? 'on' : ''}" data-ser="${esc(v)}">${esc(l)}<span>${v ? S.items.filter(i => i.series === v).length : ''}</span></button>`).join('') + `</div>`;
       } else SER = '';
-      h += `<div class="grid">` + S.items.filter(it => (!CAT || it.cat === CAT) && (!SER || it.series === SER)).map(it => {
+      h += `<div class="shint" id="qhint"></div></div>`;
+      // 全部商品都先畫出來，顯示哪些由 applyFilter 決定（打字時不用重畫，比較快）
+      h += `<div class="grid">` + S.items.map(it => {
         const lines = cart[it.no] || [];
         const q = lines.reduce((a, l) => a + l.q, 0);
         const full = it.left === 0 && !q;
@@ -375,12 +435,12 @@ function render() {
               ${memoBox(it.no, i, l.memo)}
             </div>`).join('') + `<button class="addsub" data-add="${esc(it.no)}">＋ 分給其他子會員</button>`;
         }
-        return `<div class="card ${q ? 'sel' : ''}">
+        return `<div class="card ${q ? 'sel' : ''}" data-sno="${esc(it.no)}">
           <div class="ph" style="overflow:hidden">${cropImg(it.url, it.box, isSplit(it.no))}${tag}${/特價|特価|特賣|セール|SALE|折扣|優惠|お買い得|値下/i.test(it.memo || '') ? '<span class="ribbon">特價</span>' : ''}<span class="no">${esc(it.no.slice(5))}</span></div>
           <div class="cb">
           ${it.pos && isSplit(it.no) ? `<div class="pos">${posInfo(it.pos).grid}照片${posInfo(it.pos).text}的</div>` : ''}${it.name ? `<div class="pname">${esc(it.name)}</div>` : ''}${yen(it.price) ? `<div class="price"><b>${yen(it.price)}</b> <span class="muted">含稅</span></div>` : ''}${memoTags(it.memo, it.left != null)}${leftBar}${ctl}
           </div></div>`;
-      }).join('') + `</div>`;
+      }).join('') + `</div><div class="nohit" id="nohit"></div>`;
     }
   }
 
@@ -419,7 +479,9 @@ function render() {
   h += `</div>`;
   if (!S.closed) h += `<div class="muted" style="text-align:center">截止前都可以追加、改數量、改備註或取消<br>採買人員已經買到的商品只能追加</div>`;
   h += `</div></div>`;
-  app.innerHTML = h;
+  keepSearchFocus(() => { app.innerHTML = h; });
+  applyFilter();
+  bindSearch();
 
   // 綁事件
   app.querySelectorAll('[data-d]').forEach(b => b.onclick = () => {
@@ -449,8 +511,8 @@ function render() {
     const sel = sels[sels.length - 1];
     if (sel) { sel.focus(); try { sel.showPicker && sel.showPicker(); } catch (e) {} }
   });
-  app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { CAT = b.dataset.cat; render(); });
-  app.querySelectorAll('[data-ser]').forEach(b => b.onclick = () => { SER = b.dataset.ser; render(); });
+  app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { CAT = b.dataset.cat; QS = ''; render(); });
+  app.querySelectorAll('[data-ser]').forEach(b => b.onclick = () => { SER = b.dataset.ser; QS = ''; render(); });
   app.querySelectorAll('[data-memoopen]').forEach(b => b.onclick = () => {
     MEMO_OPEN[b.dataset.memoopen] = true; render();
     const [no, i] = b.dataset.memoopen.split('|');
