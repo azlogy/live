@@ -100,6 +100,52 @@
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
   .tabs button { flex: 1; height: 40px; border: 1px solid #bbb; border-radius: 10px; background: #fff; font-size: 15px; }
   .tabs button.on { background: #1a1a1a; border-color: #1a1a1a; color: #fff; }
+
+  /* ---- 日付切替・照合 ---- */
+  .dbtn { background: rgba(255,255,255,.2); color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: 8px; font-size: 14px; font-weight: 700; padding: 3px 10px; }
+  .pastbar { background: #FFF4E5; border: 1.5px solid #F59E0B; color: #7A3E00; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pastbar button { margin-left: auto; height: 34px; border: 0; border-radius: 8px; background: #06C755; color: #fff; font-weight: 700; padding: 0 12px; font-size: 14px; }
+  #dp { position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 30; display: none; align-items: flex-end; justify-content: center; }
+  #dp .sh { background: #fff; width: 100%; max-width: 480px; border-radius: 18px 18px 0 0; padding: 16px; max-height: 75vh; overflow-y: auto; }
+  #dp h3 { margin: 0 0 10px; font-size: 17px; }
+  #dp .d { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 1px solid #e5e3db; border-radius: 10px; padding: 12px; margin-bottom: 6px; font-size: 15px; }
+  #dp .d.on { border: 2px solid #06C755; background: #F2FBF7; }
+  #dp .d b { min-width: 92px; } #dp .d .sub { margin-left: auto; }
+  .kp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .kp div { background: #fff; border-radius: 10px; padding: 8px 10px; border: 1px solid #e5e3db; }
+  .kp div span { display: block; font-size: 12px; color: #666; } .kp div b { font-size: 22px; }
+  .kp .warn { border-color: #F59E0B; background: #FFF7E6; } .kp .bad { border-color: #F09595; background: #FFF4F4; }
+  .money { background: #fff; border-radius: 10px; border: 1px solid #e5e3db; padding: 10px 12px; margin-bottom: 10px; font-size: 14px; line-height: 1.8; }
+  .money b { font-size: 17px; }
+  .sec { font-size: 15px; font-weight: 800; margin: 14px 2px 6px; }
+  .ok-all { background: #EAF3DE; color: #27500A; border-radius: 10px; padding: 12px; font-weight: 700; margin-bottom: 10px; }
+  .iss { background: #fff; border-radius: 10px; border: 1px solid #e5e3db; padding: 8px 10px; margin-bottom: 6px; display: flex; gap: 10px; }
+  .iss img { width: 52px; height: 52px; border-radius: 6px; object-fit: cover; background: #e9e8e2; flex: none; }
+  .iss .x { flex: 1; min-width: 0; font-size: 13px; }
+  .iss .who { color: #555; font-size: 12px; margin-top: 2px; }
+  table.ct { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; font-size: 14px; }
+  table.ct th { background: #F1EFE8; font-size: 12px; color: #555; font-weight: 700; text-align: right; padding: 8px; white-space: nowrap; }
+  table.ct td { border-top: 1px solid #eee; padding: 8px; text-align: right; white-space: nowrap; }
+  table.ct th:first-child, table.ct td:first-child { text-align: left; }
+  table.ct td.short { color: #A32D2D; font-weight: 700; }
+  table.ct tr.sum td { background: #FAFAF7; font-weight: 800; }
+  table.ct tr.cr { cursor: pointer; } table.ct tr.cr:hover td { background: #F7FBF9; }
+  table.ct tr.cr td:first-child b::before { content: '▸ '; color: #999; font-weight: 400; }
+  table.ct tr.cr.open td:first-child b::before { content: '▾ '; }
+  table.ct tr.cr.open td { background: #F2FBF7; }
+  table.ct td.det { padding: 0 8px 8px; text-align: left; white-space: normal; background: #F2FBF7; }
+  .cd { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px dashed #d9e6df; font-size: 13px; }
+  .cd:first-child { border-top: 0; }
+  .cd .x { flex: 1; min-width: 0; } .cd .q { text-align: right; white-space: nowrap; font-size: 13px; }
+  .cd .q b { font-size: 16px; } .cd.short .q b { color: #A32D2D; }
+  .iss { cursor: pointer; } .iss:hover { border-color: #9FD9C4; }
+  .iss .go { margin-left: auto; align-self: center; color: #0F6E56; font-size: 12px; white-space: nowrap; }
+  .bk { font-size: 12px; padding: 1px 6px; border-radius: 6px; } .bk.y { background: #EAF3DE; color: #27500A; } .bk.n { background: #FCEBEB; color: #791F1F; } .bk.x { background: #F1EFE8; color: #666; }
+  @media (min-width: 900px) {
+    main { max-width: 1180px; margin: 0 auto; }
+    .kp { grid-template-columns: repeat(6, 1fr); }
+    .chk2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; align-items: start; }
+  }
   .cust { background: #fff; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 1px solid #e5e3db; }
   .cust .ch { display: flex; align-items: baseline; gap: 8px; padding-bottom: 6px; border-bottom: 1px solid #eee; margin-bottom: 6px; }
   .cust .ch b { font-size: 17px; } .cust .ch .sum { margin-left: auto; font-size: 13px; color: #555; }
@@ -116,9 +162,10 @@
 </style>
 </head>
 <body>
-<header><span>現場確認</span><span class="st" id="st"></span></header>
+<header><span>現場確認</span><button class="dbtn" id="dbtn" aria-label="日付を選ぶ">📅</button><span class="st" id="st"></span></header>
+<div id="dp"><div class="sh"><h3>どの日の記録を見ますか？</h3><div id="dpl"></div></div></div>
 <main id="app"><div class="center">読み込み中…</div></main>
-<div class="bar"><button id="close">締切（受付終了）</button></div>
+<div class="bar" id="bar"><button id="close">締切（受付終了）</button></div>
 <div id="ed"><div class="sh" role="dialog" aria-labelledby="edT">
   <h3 id="edT">価格・備考</h3>
   <label class="l" for="edP">価格（空欄なら変更しない）</label>
@@ -308,8 +355,12 @@ async function call(req, quiet) {
 
 function render() {
   const st = document.getElementById('st');
-  st.textContent = S.closed ? '締切済' : '受付中';
-  st.className = 'st' + (S.closed ? ' closed' : '');
+  RO = !!(S.closed || S.past);
+  st.textContent = S.past ? '記録' : (S.closed ? '締切済' : '受付中');
+  st.className = 'st' + (S.closed || S.past ? ' closed' : '');
+  document.getElementById('dbtn').textContent = '📅 ' + md(S.date) + (S.past ? '' : '（今日）') + ' ▾';
+  document.getElementById('bar').style.display = S.past ? 'none' : '';
+  if (S.past && VIEW === 'item' && !VIEW_SET) VIEW = 'check';   // 過去の日は「照合」から見る
   const closeBtn = document.getElementById('close');
   closeBtn.textContent = S.closed ? '受付を再開する' : '締切（受付終了）';
   closeBtn.style.background = S.closed ? '#888780' : '#A32D2D';
@@ -322,18 +373,18 @@ function render() {
   const ordered = S.items.filter(i => i.need > 0);
   const done = ordered.filter(i => i.status !== '未処理').length;
 
-  let h = `<div class="prog"><span>処理済</span><div class="b"><div style="width:${ordered.length ? Math.round(done / ordered.length * 100) : 0}%"></div></div>${done} / ${ordered.length}</div>`;
+  let h = S.past ? `<div class="pastbar">📅 <b>${md(S.date)}</b> の記録（見るだけ）<button id="backToday">今日に戻る</button></div>` : '';
+  h += `<div class="prog"><span>処理済</span><div class="b"><div style="width:${ordered.length ? Math.round(done / ordered.length * 100) : 0}%"></div></div>${done} / ${ordered.length}</div>`;
   if (S.analyzing) h += `<div class="sub" style="margin-bottom:8px">🔍 写真を解析中：${S.analyzing} 枚（数秒で表示されます）</div>`;
   // 撮影中の系列（三麗鷗など）：選んでから撮ると、その写真に自動で付く
-  h += `<div class="stores series"><span>撮影中の系列</span><button data-ser="" class="${S.series ? '' : 'on'}">なし</button>${(S.seriesList || []).map(x => `<button data-ser="${esc(x)}" class="${S.series === x ? 'on' : ''}">${esc(x)}</button>`).join('')}<button data-seradd="1">✏️ 入力</button></div>`;
-  h += `<div class="stores ${S.store ? '' : 'need'}"><span>${S.store ? '本日の店舗' : '⚠️ 本日の店舗を選んでください'}</span>${(S.stores || []).map(st => `<button data-store="${esc(st)}" class="${S.store === st ? 'on' : ''}">${esc(st)}</button>`).join('')}</div>`;
-  h += `<div class="tabs"><button data-view="item" class="${VIEW === 'item' ? 'on' : ''}">商品別</button><button data-view="cust" class="${VIEW === 'cust' ? 'on' : ''}">お客様別</button></div>`;
-  if (VIEW === 'cust') {
-    h += custView();
+  if (!S.past) h += `<div class="stores series"><span>撮影中の系列</span><button data-ser="" class="${S.series ? '' : 'on'}">なし</button>${(S.seriesList || []).map(x => `<button data-ser="${esc(x)}" class="${S.series === x ? 'on' : ''}">${esc(x)}</button>`).join('')}<button data-seradd="1">✏️ 入力</button></div>`;
+  if (!S.past) h += `<div class="stores ${S.store ? '' : 'need'}"><span>${S.store ? '本日の店舗' : '⚠️ 本日の店舗を選んでください'}</span>${(S.stores || []).map(st => `<button data-store="${esc(st)}" class="${S.store === st ? 'on' : ''}">${esc(st)}</button>`).join('')}</div>`;
+  h += `<div class="tabs"><button data-view="item" class="${VIEW === 'item' ? 'on' : ''}">商品別</button><button data-view="cust" class="${VIEW === 'cust' ? 'on' : ''}">お客様別</button><button data-view="check" class="${VIEW === 'check' ? 'on' : ''}">照合</button></div>`;
+  if (VIEW === 'cust' || VIEW === 'check') {
+    h += VIEW === 'cust' ? custView() : checkView();
     const app = document.getElementById('app');
     app.innerHTML = h;
-    app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { VIEW = b.dataset.view; render(); });
-    bindStores(app);
+    bindCommon(app);
     return;
   }
   if (items.length) h += `<div class="sbox ${QS ? 'has' : ''}"><span>🔍</span><input id="q" type="text" inputmode="search" enterkeyhint="search" placeholder="番号（例：7、115）や品名で検索" value="${esc(QS)}" autocomplete="off"><button class="clr" id="qclr" aria-label="クリア">✕</button></div><div class="shint" id="qhint"></div>`;
@@ -349,12 +400,12 @@ function render() {
     h += `<div class="card ${i.flag ? 'flag' : ''}" data-card="${esc(i.no)}" data-sno="${esc(i.no)}"><span class="cw">${cropImg(i.url, i.box, isSplit(i.no))}</span>
       <div class="t"><div class="top"><b>${esc(i.no.slice(5))}</b>
         <span class="need">必要 <b>${i.need}</b> 個${i.status === '一部' ? '　購入 ' + i.got : ''}${i.status === '未処理' && i.got ? '　<span class="sub">(購入済 ' + i.got + ')</span>' : ''}</span>
-        <span style="margin-left:auto;display:flex;gap:4px;align-items:center">${i.flag ? '<span class="tag chg">変更あり</span>' : ''}<span class="tag ${CLS[i.status] || 'TODO'}">${esc(i.status)}</span>${!S.closed && !i.need ? `<button class="del" data-del="${esc(i.no)}" aria-label="削除">削除</button>` : ''}</span></div>
+        <span style="margin-left:auto;display:flex;gap:4px;align-items:center">${i.flag ? '<span class="tag chg">変更あり</span>' : ''}<span class="tag ${CLS[i.status] || 'TODO'}">${esc(i.status)}</span>${!RO && !i.need ? `<button class="del" data-del="${esc(i.no)}" aria-label="削除">削除</button>` : ''}</span></div>
         ${i.pos && isSplit(i.no) ? `<span class="tag sb">${posInfo(i.pos).grid}写真の${posInfo(i.pos).text}</span>` : ''}
         ${i.name || i.nameJa ? `<div style="font-size:13px;line-height:1.35">${esc(i.nameJa || i.name)}${i.nameJa && i.name ? `<div class="sub">${esc(i.name)}</div>` : ''}</div>` : ''}
-        <div class="sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${i.cat ? `<span class="tag" style="background:${i.cat === '食品' ? '#FFF1D6;color:#9A4A00' : '#E3EDF8;color:#2563A8'}">${esc(i.cat)}</span>` : ''}${i.series ? `<span class="tag" style="background:#FCE6EE;color:#B0275A">${esc(i.series)}</span>` : ''}${i.price ? `税込 ${esc(i.price)}円` : '<span style="color:#C2410C;font-weight:700">価格なし</span>'}${S.closed ? '' : `<button class="edit" data-edit="${esc(i.no)}">価格・備考を編集</button>`}</div>${memoTags(i.memo).replace('>特價<', '>特価<')}
+        <div class="sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">${i.cat ? `<span class="tag" style="background:${i.cat === '食品' ? '#FFF1D6;color:#9A4A00' : '#E3EDF8;color:#2563A8'}">${esc(i.cat)}</span>` : ''}${i.series ? `<span class="tag" style="background:#FCE6EE;color:#B0275A">${esc(i.series)}</span>` : ''}${i.price ? `税込 ${esc(i.price)}円` : '<span style="color:#C2410C;font-weight:700">価格なし</span>'}${RO ? '' : `<button class="edit" data-edit="${esc(i.no)}">価格・備考を編集</button>`}</div>${memoTags(i.memo).replace('>特價<', '>特価<')}
         <div class="lines">${lines}</div>
-        ${S.closed || !i.need ? '' : `<div class="ops">
+        ${RO || !i.need ? '' : `<div class="ops">
           <button class="main" data-no="${esc(i.no)}" data-act="ok">全数購入</button>
           <button data-no="${esc(i.no)}" data-act="pm" aria-label="一つ減らす">一部 −</button>
           <button data-no="${esc(i.no)}" data-act="pp" aria-label="一つ増やす">＋</button>
@@ -366,8 +417,7 @@ function render() {
   keepSearchFocus(() => { app.innerHTML = h; });
   applyFilter();
   bindSearch();
-  app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { VIEW = b.dataset.view; render(); });
-  bindStores(app);
+  bindCommon(app);
   app.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => openEdit(b.dataset.edit));
   app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     if (confirm(b.dataset.del.slice(5) + ' 番の商品を削除しますか？\nお客様の注文ページからも消えます。')) call({ action: 'staff_set', no: b.dataset.del, act: 'del' });
@@ -384,7 +434,7 @@ const Q = [];
 let qRunning = false;
 function quickSet(no, act) {
   const i = S && S.items.find(x => x.no === no);
-  if (!i || S.closed) return;
+  if (!i || RO) return;
   const need = i.need;
   let st, got;
   if (act === 'ok') { st = '購入済'; got = need; }
@@ -419,7 +469,7 @@ async function runQ() {
       if (!Q.length && r.items) { S = r; render(); }
     } catch (e) {
       toast('⚠️ ' + req.no.slice(5) + ' 通信エラー。もう一度押してください', false); Q.length = 0;
-      call({ action: 'staff_get' }, true);
+      refresh();
     }
   }
   qRunning = false; setSaving(false);
@@ -444,6 +494,115 @@ function bindStores(app) {
     if (S.store === b.dataset.store) return;
     call({ action: 'staff_store', store: b.dataset.store });
   });
+}
+
+/* ---------- 日付切替（過去の場次を見る） ---------- */
+let VDATE = '', RO = false, VIEW_SET = false;
+const OPEN_C = {};   // 照合：開いているお客様
+function md(d) { return d ? Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10)) : ''; }
+function refresh() { return call(VDATE ? { action: 'staff_get', date: VDATE } : { action: 'staff_get' }, true); }
+function goDate(d) {
+  VDATE = d && d !== (S && S.today) ? d : '';
+  VIEW_SET = false; VIEW = 'item'; QS = '';
+  document.getElementById('dp').style.display = 'none';
+  window.scrollTo(0, 0);
+  call(VDATE ? { action: 'staff_get', date: VDATE } : { action: 'staff_get' });
+}
+document.getElementById('dbtn').onclick = () => {
+  if (!S) return;
+  const W = '日月火水木金土';
+  document.getElementById('dpl').innerHTML = (S.days || []).map(d => {
+    return `<button class="d ${d.date === S.date ? 'on' : ''}" data-date="${esc(d.date)}"><b>${md(d.date)}（${W[new Date(d.date + 'T12:00:00Z').getUTCDay()]}）</b>${d.date === S.today ? '<span class="tag DONE">今日</span>' : (d.closed ? '<span class="tag TODO">締切済</span>' : '<span class="tag NG">未締切</span>')}<span class="sub">商品 ${d.items}・注文 ${d.orders}</span></button>`;
+  }).join('') || '<div class="sub">記録がありません</div>';
+  document.querySelectorAll('#dpl [data-date]').forEach(b => b.onclick = () => goDate(b.dataset.date));
+  document.getElementById('dp').style.display = 'flex';
+};
+document.getElementById('dp').onclick = e => { if (e.target.id === 'dp') e.target.style.display = 'none'; };
+function bindCommon(app) {
+  app.querySelectorAll('[data-view]').forEach(b => b.onclick = () => { VIEW = b.dataset.view; VIEW_SET = true; render(); });
+  const bt = document.getElementById('backToday'); if (bt) bt.onclick = () => goDate('');
+  // 照合：お客様の行 → 明細を開く／閉じる
+  const oa = document.getElementById('openAll');
+  if (oa) oa.onclick = () => { const keys = [...app.querySelectorAll('[data-cust]')].map(r => r.dataset.cust); const open = !keys.every(k => OPEN_C[k]); keys.forEach(k => OPEN_C[k] = open); render(); };
+  app.querySelectorAll('[data-cust]').forEach(r => r.onclick = () => { const k = r.dataset.cust; OPEN_C[k] = !OPEN_C[k]; render(); });
+  // 照合：要確認の商品 → 商品別でその番号を表示（注文した人・ボタンが全部見える）
+  app.querySelectorAll('[data-goitem]').forEach(r => r.onclick = e => {
+    if (e.target.tagName === 'IMG') return;   // 写真は拡大
+    VIEW = 'item'; VIEW_SET = true; QS = r.dataset.goitem.slice(5); render(); window.scrollTo(0, 0);
+  });
+  bindStores(app);
+}
+
+/* ---------- 照合：注文と購入が合っているか、総表に入ったか ----------
+ * 上：数字のまとめ／左：要確認の商品（未確認・一部・欠品）／右：お客様ごとの 注文・購入・欠品・金額・総表 */
+function checkView() {
+  const yen = n => '¥' + Math.round(n).toLocaleString();
+  const its = S.items.filter(i => i.need > 0);
+  if (!its.length) return `<div class="center">この日は注文がありません</div>`;
+  const cnt = { ok: 0, part: 0, ng: 0, todo: 0 };
+  let qOrd = 0, qGot = 0, qUnk = 0, mOrd = 0, mGot = 0, noPrice = 0;
+  const cust = {};
+  its.forEach(i => {
+    const k = i.status === '購入済' ? 'ok' : i.status === '一部' ? 'part' : i.status === '欠品' ? 'ng' : 'todo';
+    cnt[k]++;
+    const pr = Number(i.price) || 0; if (!pr) noPrice++;
+    i.lines.forEach(l => {
+      const got = k === 'todo' ? null : (l.got != null ? l.got : (k === 'ok' ? l.qty : 0));
+      qOrd += l.qty; mOrd += pr * l.qty;
+      if (got == null) qUnk += l.qty; else { qGot += got; mGot += pr * got; }
+      const key = l.sub || l.code;
+      const c = cust[key] = cust[key] || { code: key, parent: l.sub ? l.code : '', ord: 0, got: 0, unk: 0, ng: 0, amt: 0, bk: { y: 0, n: 0, x: 0 }, rows: [] };
+      c.rows.push({ i: i, l: l, got: got, pr: pr });
+      c.ord += l.qty; if (got == null) c.unk += l.qty; else { c.got += got; c.ng += l.qty - got; c.amt += pr * got; }
+      const b = String(l.book || '');
+      if (b.indexOf('ORD-') === 0) c.bk.y++; else if (b === '対象外') c.bk.x++; else c.bk.n++;
+    });
+  });
+  let h = `<div class="kp"><div><span>注文のある商品</span><b>${its.length}</b></div><div><span>全数購入</span><b>${cnt.ok}</b></div>
+    <div class="${cnt.part ? 'warn' : ''}"><span>一部のみ</span><b>${cnt.part}</b></div><div class="${cnt.ng ? 'bad' : ''}"><span>欠品</span><b>${cnt.ng}</b></div>
+    <div class="${cnt.todo ? 'warn' : ''}"><span>未確認</span><b>${cnt.todo}</b></div><div><span>お客様</span><b>${Object.keys(cust).length}</b></div></div>`;
+  h += `<div class="money">注文 <b>${qOrd}</b> 個 → 購入 <b>${qGot}</b> 個${qUnk ? `　<span style="color:#9A4A00">未確認 ${qUnk} 個</span>` : ''}<br>
+    金額（税込）：注文 <b>${yen(mOrd)}</b> → 購入 <b>${yen(mGot)}</b>${noPrice ? `　<span style="color:#C2410C">価格なし ${noPrice} 件（金額に入っていません）</span>` : ''}</div>`;
+  // 要確認
+  const order = { todo: 0, part: 1, ng: 2 };
+  const iss = its.filter(i => i.status !== '購入済').sort((a, b) =>
+    (order[a.status === '一部' ? 'part' : a.status === '欠品' ? 'ng' : 'todo'] - order[b.status === '一部' ? 'part' : b.status === '欠品' ? 'ng' : 'todo']) || a.no.localeCompare(b.no));
+  let left = `<div class="sec">要確認の商品</div>`;
+  if (!iss.length) left += `<div class="ok-all">✓ 全部の商品が「全数購入」です</div>`;
+  left += iss.map(i => {
+    const todo = i.status === '未処理';
+    const tg = todo ? '<span class="tag PART">未確認</span>' : i.status === '一部' ? '<span class="tag PART">一部</span>' : '<span class="tag NG">欠品</span>';
+    const who = i.lines.map(l => esc(l.sub || l.code) + ' ' + (todo ? '×' + l.qty : (l.got != null ? l.got : 0) + '/' + l.qty)).join('、');
+    return `<div class="iss zoomable" data-goitem="${esc(i.no)}"><span class="cw">${cropImg(i.url, i.box, isSplit(i.no))}</span><div class="x"><b>${esc(i.no.slice(5))}</b> ${tg}
+      注文 ${i.need}${todo ? '（購入結果が押されていません）' : ' → 購入 ' + (i.status === '欠品' ? 0 : i.got)}
+      ${i.nameJa || i.name ? `<div>${esc(i.nameJa || i.name)}</div>` : ''}<div class="who">${who}</div></div><span class="go">詳細 ›</span></div>`;
+  }).join('');
+  // お客様ごと
+  const list = Object.values(cust).sort((a, b) => a.code.localeCompare(b.code, 'en', { numeric: true }));
+  const bk = c => c.bk.n ? `<span class="bk n">未転記 ${c.bk.n}</span>` : c.bk.y ? '<span class="bk y">✓</span>' : '<span class="bk x">対象外</span>';
+  const tot = list.reduce((a, c) => ({ ord: a.ord + c.ord, got: a.got + c.got, ng: a.ng + c.ng, unk: a.unk + c.unk, amt: a.amt + c.amt }), { ord: 0, got: 0, ng: 0, unk: 0, amt: 0 });
+  const allOpen = list.length && list.every(c => OPEN_C[c.code]);
+  let right = `<div class="sec" style="display:flex;align-items:center">お客様ごと<span class="sub" style="font-weight:400;margin-left:6px">タップで写真つき明細</span><button class="edit" id="openAll" style="margin-left:auto">${allOpen ? '全部閉じる' : '全員の明細を開く'}</button></div><table class="ct"><tr><th>会員</th><th>注文</th><th>購入</th><th>不足</th><th>金額</th><th>総表</th></tr>` +
+    list.map(c => `<tr class="cr ${OPEN_C[c.code] ? 'open' : ''}" data-cust="${esc(c.code)}"><td><b>${esc(c.code)}</b>${c.parent && c.parent !== c.code ? `<div class="sub">${esc(c.parent)}</div>` : ''}</td><td>${c.ord}</td><td>${c.got}${c.unk ? `<div class="sub">未確認 ${c.unk}</div>` : ''}</td>
+      <td class="${c.ng ? 'short' : ''}">${c.ng || '–'}</td><td>${yen(c.amt)}</td><td>${S.closed ? bk(c) : '<span class="sub">締切後</span>'}</td></tr>` + (OPEN_C[c.code] ? `<tr><td colspan="6" class="det zoomable">${custDetail(c)}</td></tr>` : '')).join('') +
+    `<tr class="sum"><td>合計</td><td>${tot.ord}</td><td>${tot.got}</td><td>${tot.ng || '–'}</td><td>${yen(tot.amt)}</td><td></td></tr></table>
+    <div class="sub" style="margin-top:6px">総表：✓＝客戶訂單總表に入っています／未転記＝まだ入っていません（翌朝 3 時に自動で入ります）／対象外＝NL001 など総表に入れない会員</div>`;
+  return h + `<div class="chk2"><div>${left}</div><div>${right}</div></div>`;
+}
+
+// 照合：お客様をタップ → その人の商品ごとの 注文・購入・金額・総表
+function custDetail(c) {
+  const yen = n => '¥' + Math.round(n).toLocaleString();
+  return c.rows.slice().sort((a, b) => a.i.no.localeCompare(b.i.no)).map(r => {
+    const i = r.i, l = r.l, todo = r.got == null, short = !todo && r.got < l.qty;
+    const st = todo ? '<span class="tag PART">未確認</span>' : i.status === '欠品' ? '<span class="tag NG">欠品</span>' : short ? '<span class="tag PART">一部</span>' : '<span class="tag DONE">購入済</span>';
+    const b = String(l.book || '');
+    const bk = !S.closed ? '' : b.indexOf('ORD-') === 0 ? `<span class="bk y">総表 ✓ ${esc(b)}</span>` : b === '対象外' ? '<span class="bk x">対象外</span>' : '<span class="bk n">未転記</span>';
+    return `<div class="cd ${short ? 'short' : ''}"><span class="cw">${cropImg(i.url, i.box, isSplit(i.no))}</span>
+      <div class="x"><b>${esc(i.no.slice(5))}</b> ${st}${i.nameJa || i.name ? `<div>${esc(i.nameJa || i.name)}</div>` : ''}
+        <div class="sub">${r.pr ? '単価 ' + yen(r.pr) : '<span style="color:#C2410C">価格なし</span>'}${l.memo ? '・備考 ' + esc(l.memo) : ''}</div>${bk ? `<div style="margin-top:2px">${bk}</div>` : ''}</div>
+      <div class="q">注文 ${l.qty}<br>購入 <b>${todo ? '?' : r.got}</b>${!todo && r.pr ? `<div class="sub">${yen(r.pr * r.got)}</div>` : ''}</div></div>`;
+  }).join('');
 }
 
 // お客様別：会員番号ごとに「何を何個」まとめて表示
@@ -489,10 +648,11 @@ document.getElementById('close').onclick = () => {
   if (confirm('締切しますか？お客様のグループに結果が通知されます。')) call({ action: 'staff_close' });
 };
 
-setInterval(() => { if (!busy && !qRunning && !document.hidden) call({ action: 'staff_get' }, true); }, 10000);
+// 過去の日を見ているときは自動更新しない（記録が変わらないので）
+setInterval(() => { if (!busy && !qRunning && !document.hidden && !(S && S.past)) refresh(); }, 10000);
 // 從 LINE 或相機切回來時，馬上更新一次
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !qRunning) call({ action: 'staff_get' }, true); });
-call({ action: 'staff_get' }, true);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && !qRunning && !(S && S.past)) refresh(); });
+refresh();
 </script>
 <!-- 照片放大：點商品照片就全螢幕顯示，點照片可再放大 2 倍，點外面或 ✕ 關閉 -->
 <style>
@@ -513,7 +673,7 @@ call({ action: 'staff_get' }, true);
   const big = u => String(u || '').replace(/([?&]sz=)w\d+/, '$1w2000');
   document.addEventListener('click', e => {
     const t = e.target;
-    if (t.tagName === 'IMG' && !lb.contains(t) && t.closest('.card')) {
+    if (t.tagName === 'IMG' && !lb.contains(t) && t.closest('.card, .zoomable')) {
       e.preventDefault(); e.stopPropagation();
       im.src = t.src; im.src = big(t.src);
       // 有商品框就在大圖上也圈起來
